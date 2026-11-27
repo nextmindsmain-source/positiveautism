@@ -1,0 +1,64 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { SiteContext, useMedia } from '@/lib/motion'
+import Nav from '@/site/Nav'
+import Footer from '@/site/Footer'
+import Home from '@/site/Home'
+import Story from '@/site/Story'
+import Progress from '@/site/Progress'
+
+const Motes = lazy(() => import('@/site/Motes'))
+
+const readTheme = () => document.documentElement.dataset.theme || 'dark'
+
+export default function App() {
+  const [theme, setTheme] = useState(readTheme)
+  const still = useMedia('(prefers-reduced-motion: reduce)')
+  const { pathname, hash } = useLocation()
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#fff5ea' : '#07191c')
+  }, [theme])
+
+  const toggle = () => {
+    const next = theme === 'light' ? 'dark' : 'light'
+    try { localStorage.setItem('pa-theme', next) } catch { /* private mode */ }
+    // a soft cross-fade between the two looks, where the browser supports it
+    if (!still && document.startViewTransition) {
+      document.startViewTransition(() => { document.documentElement.dataset.theme = next; setTheme(next) })
+    } else setTheme(next)
+  }
+
+  useEffect(() => {
+    const on = () => document.body.classList.toggle('paused', document.hidden)
+    document.addEventListener('visibilitychange', on)
+    return () => document.removeEventListener('visibilitychange', on)
+  }, [])
+
+  useEffect(() => {
+    if (hash) requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView())
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname, hash])
+
+  return (
+    <SiteContext.Provider value={{ still, theme, toggle }}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] btn bg-paper text-ink">
+        Skip to content
+      </a>
+      <Suspense fallback={null}>
+        <Motes still={still} light={theme === 'light'} />
+      </Suspense>
+      <Nav />
+      <Progress />
+      <main id="main" tabIndex={-1} className="relative">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/story/:slug" element={<Story />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </main>
+      <Footer />
+    </SiteContext.Provider>
+  )
+}
