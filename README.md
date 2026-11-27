@@ -16,7 +16,7 @@ The host must send unknown paths to `index.html` so `/story/...` links work.
 
 ## Admin and database (Supabase)
 
-1. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key. Set the same two values on your host.
+1. The project URL and publishable key are in `.env`. Only public values belong there. To use another project locally, override them in `.env.local`.
 2. Run `supabase/setup.sql` in the Supabase SQL Editor, with your admin email in the last line.
 3. In Supabase, add that user under Authentication > Users, and turn off public sign-ups.
 4. Open `/admin`, sign in and press the import button once.
