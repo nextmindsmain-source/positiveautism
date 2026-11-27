@@ -20,3 +20,11 @@ The host must send unknown paths to `index.html` so `/story/...` links work.
 2. Run `supabase/setup.sql` in the Supabase SQL Editor, with your admin email in the last line.
 3. In Supabase, add that user under Authentication > Users, and turn off public sign-ups.
 4. Open `/admin`, sign in and press the import button once.
+
+## Online store (Stripe)
+
+1. Run `supabase/store.sql` after `setup.sql`.
+2. Deploy the functions in `supabase/functions` (`create-checkout`, `stripe-webhook`, `downloads`) with JWT verification off; `supabase/config.toml` sets this for the CLI.
+3. Add the function secrets `SITE_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` in Supabase. Never put them in this repository.
+4. In Stripe, add a webhook to `<project-url>/functions/v1/stripe-webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `charge.refunded`.
+5. In `/admin`, import the ebooks and attach their files. Test with Stripe test keys first.

@@ -1,0 +1,11 @@
+.admin { --bg: #0a1317; --surface: #121e23; --side: #111d22; --line: rgba(190, 230, 235, .12); --fg: #e9f4f5; --accent: #4fc7cf; --warm: #f9b058; --good: #5ee6a0;
+  font-family: "Lexend", system-ui, sans-serif; background: var(--bg); color: var(--fg); min-height: 100vh; }
+:root[data-theme="light"] .admin { --bg: #f1f6f6; --surface: #ffffff; --side: #ffffff; --line: rgba(18, 53, 58, .14); --fg: #12353a; --accent: #11767f; --warm: #a2470c; --good: #11774a; }
+.admin h1, .admin h2, .admin .num { font-family: "Bricolage Grotesque", "Lexend", sans-serif; letter-spacing: -0.02em; }
+.admin .btn { font-family: inherit; border-radius: 14px; font-weight: 600; }
+.admin .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+.admin .cap { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; opacity: .65; }
+.admin .hero { background: linear-gradient(100deg, #157982, #1f99a2 55%, #48bac5); color: #fff; border-radius: 24px; }
+.admin table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin th, .admin td { padding: .75rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.admin th { font-size: .75rem; opacity: .65; font-weight: 500; }

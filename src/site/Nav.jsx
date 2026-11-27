@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useSite } from '@/lib/motion'
+import { useCart } from '@/shop/store'
 
 const LINKS = [
   ['Stories', '#latest'],
@@ -15,6 +16,7 @@ export default function Nav() {
   const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState(false)
   const { pathname, hash } = useLocation()
+  const { ids } = useCart()
 
   useEffect(() => {
     const on = () => setSolid(window.scrollY > 40)
@@ -35,11 +37,16 @@ export default function Nav() {
           <span className="whitespace-nowrap font-display text-lg font-semibold text-accent max-[360px]:sr-only sm:text-2xl">Positive Autism</span>
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+          <Link to="/shop" className="py-2 text-[0.98rem] font-bold text-accent">Shop</Link>
           {LINKS.map(([t, h]) => (
             <Link key={h} to={'/' + h} className="py-2 text-[0.98rem] text-fg/85 transition-colors hover:text-accent">{t}</Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <Link to="/cart" aria-label={`Cart, ${ids.length} ebooks`} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-fg/30 hover:border-accent">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H6" /><circle cx="9" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" /></svg>
+            {ids.length > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1 text-xs font-bold text-night">{ids.length}</span>}
+          </Link>
           <button type="button" onClick={toggle} role="switch" aria-checked={theme === 'dark'} aria-label="Dark mode"
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             className="relative h-11 w-[76px] shrink-0 rounded-full border border-fg/30 transition-colors hover:border-accent">
@@ -59,6 +66,7 @@ export default function Nav() {
       </div>
       {open && (
         <nav aria-label="Mobile" className="wrap flex flex-col pb-4 lg:hidden">
+          <Link to="/shop" className="border-t border-fg/10 py-3 font-bold">Shop</Link>
           {[...LINKS, ['Subscribe', '#newsletter']].map(([t, h]) => (
             <Link key={h} to={'/' + h} className="border-t border-fg/10 py-3">{t}</Link>
           ))}

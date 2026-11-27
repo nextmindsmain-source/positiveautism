@@ -1,0 +1,7 @@
+# These functions are called with the publishable key (or by Stripe), not a signed-in user's token.
+[functions.create-checkout]
+verify_jwt = false
+[functions.stripe-webhook]
+verify_jwt = false
+[functions.downloads]
+verify_jwt = false

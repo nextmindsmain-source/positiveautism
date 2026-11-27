@@ -6,6 +6,11 @@ import Footer from '@/site/Footer'
 import Home from '@/site/Home'
 import Story from '@/site/Story'
 import Progress from '@/site/Progress'
+import Shop from '@/shop/Shop'
+import Product from '@/shop/Product'
+import Cart, { Order } from '@/shop/Cart'
+import { CartContext, useCartState } from '@/shop/store'
+import { track } from '@/lib/track'
 import { PostsProvider } from '@/lib/content'
 
 const Motes = lazy(() => import('@/site/Motes'))
@@ -17,6 +22,11 @@ export default function App() {
   const [theme, setTheme] = useState(readTheme)
   const still = useMedia('(prefers-reduced-motion: reduce)')
   const { pathname, hash } = useLocation()
+  const cart = useCartState()
+
+  useEffect(() => {
+    if (!pathname.startsWith('/admin')) track(pathname)
+  }, [pathname])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -60,6 +70,7 @@ export default function App() {
       <Suspense fallback={null}>
         <Motes still={still} light={theme === 'light'} />
       </Suspense>
+      <CartContext.Provider value={cart}>
       <PostsProvider>
       <Nav />
       <Progress />
@@ -67,11 +78,16 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/story/:slug" element={<Story />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/shop/:slug" element={<Product />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/order/:session" element={<Order />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
       <Footer />
       </PostsProvider>
+      </CartContext.Provider>
     </SiteContext.Provider>
   )
 }

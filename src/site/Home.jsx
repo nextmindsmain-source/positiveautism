@@ -13,6 +13,7 @@ import CountUp from '@/components/CountUp'
 import ScrollReveal from '@/components/ScrollReveal'
 import Magnet from '@/components/Magnet'
 import { usePosts, formatDate, kicker } from '@/lib/content'
+import { useSiteText } from '@/lib/text'
 import { supabase } from '@/lib/supabase'
 import { useSite } from '@/lib/motion'
 
@@ -30,12 +31,15 @@ const SKILLS = [
   ['Gross and Fine Motor Skills', null, '/img/skills/Gross-Fine-Motor-Skills.jpg'],
 ]
 
-const FAQ = [
-  ['My child was just diagnosed. Where do I start?', 'Start with understanding, not fixing. Read the general autism guides, watch how your child plays and what they enjoy, and write it down. Your child is still the same child.'],
-  ['Can I help if I cannot pay for therapy?', 'Yes. Our director built activities at home for her own son. The materials here are made so you can work with your child, or ask someone to do it with them.'],
-  ['Do these ideas work for every autistic person?', 'No two people are the same. We believe every autistic person, whatever the severity, has a high potential for development. Some will go very far, others less.'],
-  ['Is this medical advice?', 'No. Our articles share information and research. Talk with a qualified professional before making health decisions.'],
-]
+const SHOP_CATEGORY = {
+  'Social and Emotional Skills': 'Social & Emotional Skills',
+  'Reading Comprehension': 'Reading Comprehension',
+  'Conversation Skills': 'Conversation Skills',
+  'Independence and Life Skills': 'Independency & Life Skills',
+  'Communication and Language': 'Communication & Language',
+  'Gross and Fine Motor Skills': 'Gross & Fine Motor Skills',
+}
+
 
 function Cover() {
   const [lead, ...rest] = useNews()
@@ -99,7 +103,7 @@ function Ticker() {
 
 function Letter() {
   const { still } = useSite()
-  const quote = 'Become the source of inspiration for your children, teach them to fight for themselves.'
+  const { quote, letter, signature } = useSiteText()
   return (
     <section id="letter" className="relative z-[2] overflow-hidden bg-surface py-24 md:py-36">
       <div className="wrap grid items-center gap-14 lg:grid-cols-[1fr_1.15fr]">
@@ -117,10 +121,8 @@ function Letter() {
             )}
           </blockquote>
           <div data-reveal className="mt-8 max-w-[58ch] space-y-4 text-lg leading-relaxed">
-            <p>I am Silvia, mother of a child diagnosed with severe autism. Specialists told me he would not speak and gave me limited hopes for his progress.</p>
-            <p>For 12 years I have dedicated myself to helping my son overcome his weaknesses, find his skills and make them stronger. I learned that the first person who needed help was me.</p>
-            <p><strong>Never give up.</strong> Together we can support our children to find their own happiness.</p>
-            <p className="font-display text-2xl italic text-accent">Silvia Gonzalez, Director</p>
+            {letter.split(/\n\s*\n/).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <p className="font-display text-2xl italic text-accent">{signature}</p>
           </div>
         </div>
       </div>
@@ -176,7 +178,7 @@ function Skills() {
         </div>
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {SKILLS.map(([name, n, img]) => (
-            <a key={name} href="https://positiveautism.org/resources/" data-reveal className="group block">
+            <Link key={name} to={`/shop?category=${encodeURIComponent(SHOP_CATEGORY[name])}`} data-reveal className="group block">
               <div className="tilt h-full" {...tilt}>
               <SpotlightCard className="!h-full !overflow-hidden !rounded-3xl !p-0" spotlightColor="#2fbdc7" theme={theme} style={{ background: 'var(--bg)' }}>
                 <img src={img} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover" />
@@ -186,7 +188,7 @@ function Skills() {
                 </div>
               </SpotlightCard>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </div>
@@ -252,6 +254,8 @@ function Accepted() {
 }
 
 function Questions() {
+  const t = useSiteText()
+  const FAQ = [1, 2, 3, 4].map((n) => [t[`q${n}`], t[`a${n}`]])
   return (
     <section id="questions" className="relative z-[2] py-24 md:py-32">
       <div className="wrap max-w-[1000px]">
@@ -274,6 +278,7 @@ function Questions() {
 
 function Newsletter() {
   const [status, setStatus] = useState('')
+  const { newsletter } = useSiteText()
   const submit = async (e) => {
     e.preventDefault()
     const form = e.currentTarget
@@ -297,7 +302,7 @@ function Newsletter() {
       <div className="wrap grid items-center gap-12 lg:grid-cols-2">
         <div>
           <p className="label">Stay connected</p>
-          <h2 className="h-section mt-4">The latest on what is moving in the world of autism.</h2>
+          <h2 className="h-section mt-4">{newsletter}</h2>
         </div>
         <form onSubmit={submit} className="space-y-4">
           <label className="block"><span className="sr-only">Your name</span><input required name="name" autoComplete="name" placeholder="Your name" className={field} /></label>

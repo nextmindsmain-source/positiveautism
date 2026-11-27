@@ -21,7 +21,7 @@ export default function Footer() {
         <div>
           <h2 className="label text-accent">Quick links</h2>
           <ul className="mt-4 space-y-2 text-fg/80">
-            <li><a className="hover:text-accent" href={`${OUT}/resources/`}>Resources library</a></li>
+            <li><a className="hover:text-accent" href="/shop">Ebook shop</a></li>
             <li><a className="hover:text-accent" href={`${OUT}/terms-and-conditions/`}>Terms and conditions</a></li>
             <li><a className="hover:text-accent" href={`${OUT}/contact/`}>Contact page</a></li>
           </ul>
