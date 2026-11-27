@@ -12,13 +12,13 @@ import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
 import ScrollReveal from '@/components/ScrollReveal'
 import Magnet from '@/components/Magnet'
-import { posts, inCategory, formatDate, kicker } from '@/lib/content'
+import { usePosts, formatDate, kicker } from '@/lib/content'
+import { supabase } from '@/lib/supabase'
 import { useSite } from '@/lib/motion'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
-const news = posts.filter((p) => !p.categories.includes('Neurodiversity'))
-const neuro = inCategory('Neurodiversity')
+const useNews = () => usePosts().posts.filter((p) => !p.categories.includes('Neurodiversity'))
 const FILTERS = ['All', 'Research', 'for Parents', 'for Autistic People', 'General Autism Info', 'Positive News']
 
 const SKILLS = [
@@ -38,7 +38,8 @@ const FAQ = [
 ]
 
 function Cover() {
-  const [lead, ...rest] = news
+  const [lead, ...rest] = useNews()
+  if (!lead) return null
   return (
     <section id="cover" className="relative z-[2] py-24 md:py-32">
       <div className="wrap">
@@ -77,7 +78,7 @@ function Cover() {
 }
 
 function Ticker() {
-  const items = news.slice(0, 8)
+  const items = useNews().slice(0, 8)
   return (
     <div className="on-dark relative z-[2] overflow-hidden border-y border-fg/10 bg-deep py-4">
       <div className="marquee flex w-max">
@@ -130,6 +131,7 @@ function Letter() {
 function Latest() {
   const [filter, setFilter] = useState('All')
   const [count, setCount] = useState(6)
+  const news = useNews()
   const list = filter === 'All' ? news.slice(5) : news.filter((p) => p.categories.includes(filter))
   return (
     <section id="latest" className="relative z-[2] py-24 md:py-32">
@@ -193,6 +195,7 @@ function Skills() {
 }
 
 function Neuro() {
+  const neuro = usePosts().posts.filter((p) => p.categories.includes('Neurodiversity'))
   const [all, setAll] = useState(false)
   return (
     <section id="neurodiversity" className="relative z-[2] py-24 md:py-32">
@@ -270,12 +273,23 @@ function Questions() {
 }
 
 function Newsletter() {
-  const [sent, setSent] = useState(false)
-  const submit = (e) => {
+  const [status, setStatus] = useState('')
+  const submit = async (e) => {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    window.location.href = `mailto:hello@positiveautism.org?subject=${encodeURIComponent('Subscribe me to Positive Autism news')}&body=${encodeURIComponent(`Name: ${f.get('name')}\nEmail: ${f.get('email')}`)}`
-    setSent(true)
+    const form = e.currentTarget
+    const f = new FormData(form)
+    const row = { name: f.get('name').trim(), email: f.get('email').trim().toLowerCase() }
+    setStatus('saving')
+    if (supabase) {
+      const { error } = await supabase.from('subscribers').insert(row)
+      // 23505: this email is already on the list
+      if (!error || error.code === '23505') {
+        form.reset()
+        return setStatus('done')
+      }
+    }
+    window.location.href = `mailto:hello@positiveautism.org?subject=${encodeURIComponent('Subscribe me to Positive Autism news')}&body=${encodeURIComponent(`Name: ${row.name}\nEmail: ${row.email}`)}`
+    setStatus('email')
   }
   const field = 'min-h-[52px] w-full rounded-full border-2 border-night/25 bg-paper px-6 text-ink placeholder:text-ink/55'
   return (
@@ -289,10 +303,12 @@ function Newsletter() {
           <label className="block"><span className="sr-only">Your name</span><input required name="name" autoComplete="name" placeholder="Your name" className={field} /></label>
           <label className="block"><span className="sr-only">Your email</span><input required type="email" name="email" autoComplete="email" placeholder="Your email" className={field} /></label>
           <Magnet padding={50} magnetStrength={5}>
-            <button type="submit" className="btn shine bg-night text-paper hover:bg-deep">Subscribe</button>
+            <button type="submit" disabled={status === 'saving'} className="btn shine bg-night text-paper hover:bg-deep">Subscribe</button>
           </Magnet>
           <p role="status" className="font-bold">
-            {sent ? 'Your email app should be open. Press send there to finish.' : 'This opens your email app with a message to hello@positiveautism.org.'}
+            {status === 'done' ? 'Thank you. You are on the list.'
+              : status === 'email' ? 'Your email app should be open. Press send there to finish.'
+              : 'We keep your name and email only to send you Positive Autism news.'}
           </p>
         </form>
       </div>

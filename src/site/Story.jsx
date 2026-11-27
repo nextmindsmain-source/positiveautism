@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { posts, bySlug, formatDate, kicker } from '@/lib/content'
+import { usePosts, formatDate, kicker } from '@/lib/content'
+import { supabase } from '@/lib/supabase'
 import { StoryCard } from './bits'
 
 function Body({ blocks }) {
@@ -22,20 +23,25 @@ function Body({ blocks }) {
 
 export default function Story() {
   const { slug } = useParams()
-  const post = bySlug(slug)
+  const { posts, fromDatabase, loaded } = usePosts()
+  const post = posts.find((p) => p.slug === slug)
   const [state, setState] = useState({ slug: null, blocks: null, error: false })
 
   useEffect(() => {
     let live = true
     if (!post) return
     document.title = `${post.title} | Positive Autism`
-    fetch(`/data/story/${encodeURIComponent(post.slug)}.json`)
-      .then((r) => { if (!r.ok) throw new Error(); return r.json() })
+    const request = fromDatabase
+      ? supabase.from('stories').select('body').eq('slug', post.slug).single().then(({ data, error }) => { if (error) throw error; return data.body })
+      : fetch(`/data/story/${encodeURIComponent(post.slug)}.json`).then((r) => { if (!r.ok) throw new Error(); return r.json() })
+    request
       .then((blocks) => live && setState({ slug, blocks, error: false }))
       .catch(() => live && setState({ slug, blocks: null, error: true }))
     return () => { live = false; document.title = 'Positive Autism | Lift them, together' }
-  }, [slug, post])
+  }, [slug, post, fromDatabase])
 
+  // a story written in the admin is unknown until the database has answered
+  if (!post && !loaded) return <p role="status" className="wrap relative z-[2] py-40 text-center">Loading…</p>
   if (!post) {
     return (
       <div className="wrap relative z-[2] py-40 text-center">
@@ -61,10 +67,10 @@ export default function Story() {
       <div className="bg-surface py-16">
         <div className="prose-story mx-auto max-w-[720px] px-5">
           {ready && state.blocks && <Body blocks={state.blocks} />}
-          {ready && state.error && <p>This story did not load. <a className="underline" href={post.link}>Read it on positiveautism.org</a>.</p>}
+          {ready && state.error && <p>This story did not load. Please refresh the page.</p>}
           {!ready && <p role="status">Loading the story…</p>}
           <p className="mt-10 border-t border-fg/20 pt-6 text-base">
-            This article is for information, not medical advice. <a className="underline" href={post.link} target="_blank" rel="noreferrer">See the original article</a> with its images and references.
+            This article is for information, not medical advice.{post.link && <> <a className="underline" href={post.link} target="_blank" rel="noreferrer">See the original article</a> with its images and references.</>}
           </p>
         </div>
       </div>

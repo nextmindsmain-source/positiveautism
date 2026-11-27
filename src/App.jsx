@@ -6,8 +6,10 @@ import Footer from '@/site/Footer'
 import Home from '@/site/Home'
 import Story from '@/site/Story'
 import Progress from '@/site/Progress'
+import { PostsProvider } from '@/lib/content'
 
 const Motes = lazy(() => import('@/site/Motes'))
+const Admin = lazy(() => import('@/admin/Admin'))
 
 const readTheme = () => document.documentElement.dataset.theme || 'dark'
 
@@ -41,6 +43,15 @@ export default function App() {
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname, hash])
 
+  // the admin area has its own plain layout, without the site header and effects
+  if (pathname.startsWith('/admin')) {
+    return (
+      <Suspense fallback={null}>
+        <Admin />
+      </Suspense>
+    )
+  }
+
   return (
     <SiteContext.Provider value={{ still, theme, toggle }}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] btn bg-paper text-ink">
@@ -49,6 +60,7 @@ export default function App() {
       <Suspense fallback={null}>
         <Motes still={still} light={theme === 'light'} />
       </Suspense>
+      <PostsProvider>
       <Nav />
       <Progress />
       <main id="main" tabIndex={-1} className="relative">
@@ -59,6 +71,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      </PostsProvider>
     </SiteContext.Provider>
   )
 }

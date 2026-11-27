@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { useNavigate } from 'react-router-dom'
 import CircularGallery from '@/components/CircularGallery'
-import { posts } from '@/lib/content'
+import { usePosts } from '@/lib/content'
 import { useSite } from '@/lib/motion'
 import { Heading } from './bits'
 
@@ -44,13 +44,15 @@ export function Words() {
   )
 }
 
-const PICKS = posts.filter((p) => p.image && !p.categories.includes('Neurodiversity')).slice(5, 13)
-
 /* React Bits 3D gallery: drag, scroll sideways or use arrow keys */
 export function Gallery() {
   const { theme, still } = useSite()
   const navigate = useNavigate()
-  const items = PICKS.map((p) => ({ image: p.image, text: p.title, slug: p.slug }))
+  const { posts } = usePosts()
+  const items = useMemo(() => {
+    const news = posts.filter((p) => p.image && !p.categories.includes('Neurodiversity'))
+    return news.slice(news.length > 12 ? 5 : 0).slice(0, 8).map((p) => ({ image: p.image, text: p.title, slug: p.slug }))
+  }, [posts])
   const [active, setActive] = useState(0)
   return (
     <section className="relative z-[2] py-20">
